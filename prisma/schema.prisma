@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+
+  notes RequestNote[]
+
+  @@map("admins")
+}
+
+enum RequestType {
+  CUSTOM_CAKE
+  EVENT
+  PASTRY_SELECTION
+  SAVORY_PREPARATION
+  OTHER
+}
+
+enum RequestStatus {
+  NEW_REQUEST
+  REVIEWED
+  TO_CALL
+  CONTACTED
+  WAITING_FOR_CUSTOMER
+  DEPOSIT_PENDING
+  CONFIRMED
+  IN_PREPARATION
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum PreferredContact {
+  PHONE
+  EMAIL
+}
+
+enum PaymentMethod {
+  CASH
+  CARD_IN_STORE
+  OTHER
+}
+
+model Request {
+  id String @id @default(cuid())
+
+  // About you
+  firstName        String
+  lastName         String
+  phone            String
+  email            String
+  preferredContact PreferredContact
+
+  // Your request
+  requestType  RequestType
+  desiredDate  DateTime?
+  pickupTime   String?
+  occasion     String?
+  guestCount   Int?
+
+  // Tell us more
+  message String
+
+  // Custom cake specifics (only meaningful when requestType = CUSTOM_CAKE)
+  cakeFlavor          String?
+  cakeServings        String?
+  cakeMessage         String?
+  cakeColorPreferences String?
+  additionalDetails   String?
+
+  status RequestStatus @default(NEW_REQUEST)
+
+  // Internal follow-up (administrative only — no payment is processed on the site)
+  agreedPrice            Float?
+  depositRequested       Float?
+  depositReceived        Boolean  @default(false)
+  depositReceivedAmount  Float?
+  depositReceivedDate    DateTime?
+  paymentMethod          PaymentMethod?
+  confirmedPickupTime    String?
+  internalNotes          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  images RequestImage[]
+  notes  RequestNote[]
+
+  @@map("requests")
+}
+
+model RequestImage {
+  id               String   @id @default(cuid())
+  requestId        String
+  storedFilename   String
+  originalFilename String
+  createdAt        DateTime @default(now())
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@map("request_images")
+}
+
+model RequestNote {
+  id        String   @id @default(cuid())
+  requestId String
+  adminId   String?
+  note      String
+  createdAt DateTime @default(now())
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  admin   Admin?   @relation(fields: [adminId], references: [id])
+
+  @@map("request_notes")
+}
+
+enum GalleryCategory {
+  PATISSERIE
+  TROMPE_LOEIL
+  CUSTOM_CAKE
+  EVENT
+  SAVORY
+}
+
+model GalleryItem {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  category    GalleryCategory
+  imageUrl    String
+  visible     Boolean         @default(true)
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+
+  @@map("gallery_items")
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+
+  @@map("site_settings")
+}

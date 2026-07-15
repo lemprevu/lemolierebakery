@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --color-noir: #292827;
+  --color-noir-soft: #3a3835;
+  --color-ivoire: #f6f2ea;
+  --color-porcelaine: #fffdf9;
+  --color-orange: #c8703c;
+  --color-orange-soft: #e3a877;
+  --color-palm: #8fb3a8;
+  --color-palm-soft: #c3dcd4;
+  --color-bleu-fr: #33456b;
+  --color-rouge-fr: #a8443a;
+}
+
+@theme inline {
+  --color-noir: var(--color-noir);
+  --color-noir-soft: var(--color-noir-soft);
+  --color-ivoire: var(--color-ivoire);
+  --color-porcelaine: var(--color-porcelaine);
+  --color-orange: var(--color-orange);
+  --color-orange-soft: var(--color-orange-soft);
+  --color-palm: var(--color-palm);
+  --color-palm-soft: var(--color-palm-soft);
+  --color-bleu-fr: var(--color-bleu-fr);
+  --color-rouge-fr: var(--color-rouge-fr);
+
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-ivoire);
+  color: var(--color-noir);
+}
+
+::selection {
+  background: var(--color-orange-soft);
+  color: var(--color-noir);
+}
+
+@layer components {
+  .quickbtn {
+    @apply rounded-sm border border-noir/20 px-4 py-2 font-sans text-sm text-noir transition-colors hover:border-noir disabled:opacity-50;
+  }
+  .quickbtn-primary {
+    @apply rounded-sm bg-orange px-4 py-2 font-sans text-sm text-ivoire transition-colors hover:bg-noir disabled:opacity-50;
+  }
+  .quickbtn-danger {
+    @apply rounded-sm border border-rouge-fr/30 px-4 py-2 font-sans text-sm text-rouge-fr transition-colors hover:bg-rouge-fr/10 disabled:opacity-50;
+  }
+}
